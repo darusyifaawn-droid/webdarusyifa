@@ -194,5 +194,44 @@ service cloud.firestore {
       allow read: if isSignedIn();
       allow write: if isAdmin() || isGuru();
     }
+
+    // Rapot Digital Madrasah (RDM Kemenag)
+    match /rdm_reports/{reportId} {
+      function isValidRdmReport(data) {
+        return data.keys().hasAll(['studentId', 'studentName', 'kelas', 'academicYear', 'semester']) &&
+               data.studentId is string && data.studentId.size() > 0 && data.studentId.size() <= 128 &&
+               data.studentName is string && data.studentName.size() > 0 && data.studentName.size() <= 180 &&
+               data.kelas is string && data.kelas.size() <= 100 &&
+               data.academicYear is string && data.academicYear.size() > 0 && data.academicYear.size() <= 32 &&
+               (data.semester == 'Ganjil' || data.semester == 'Genap') &&
+               (!('elements' in data) || (data.elements is list && data.elements.size() <= 40)) &&
+               (!('teacherNote' in data) || (data.teacherNote is string && data.teacherNote.size() <= 3000)) &&
+               (!('pdfFileName' in data) || data.pdfFileName == null || (data.pdfFileName is string && data.pdfFileName.size() <= 240));
+      }
+
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        isGuru() ||
+        resource.data.studentId == request.auth.uid ||
+        (request.auth.token.email != null && resource.data.studentEmail == request.auth.token.email)
+      );
+      allow create, update: if (isAdmin() || isGuru()) && isValidRdmReport(request.resource.data);
+      allow delete: if isAdmin() || isGuru();
+
+      match /pdf_chunks/{chunkId} {
+        allow read: if isSignedIn() && (
+          isAdmin() ||
+          isGuru() ||
+          get(/databases/$(database)/documents/rdm_reports/$(reportId)).data.studentId == request.auth.uid ||
+          (request.auth.token.email != null && get(/databases/$(database)/documents/rdm_reports/$(reportId)).data.studentEmail == request.auth.token.email)
+        );
+        allow create, update: if (isAdmin() || isGuru()) &&
+          request.resource.data.keys().hasAll(['reportId', 'studentId', 'chunkIndex', 'data']) &&
+          request.resource.data.reportId == reportId &&
+          request.resource.data.data is string &&
+          request.resource.data.data.size() <= 750000;
+        allow delete: if isAdmin() || isGuru();
+      }
+    }
   }
 }

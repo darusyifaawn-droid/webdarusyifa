@@ -252,6 +252,55 @@
         "updatedAt": { "type": "object" }
       },
       "required": ["eventId", "studentName", "kelas", "averageScore"]
+    },
+    "RDMReport": {
+      "title": "RDMReport",
+      "description": "Rapot Digital Madrasah (RDM Kemenag) per student per academic year and semester",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128 },
+        "studentEmail": { "type": "string", "maxLength": 180 },
+        "studentName": { "type": "string", "maxLength": 180 },
+        "nisn": { "type": "string", "maxLength": 64 },
+        "nis": { "type": "string", "maxLength": 64 },
+        "kelas": { "type": "string", "maxLength": 100 },
+        "academicYear": { "type": "string", "maxLength": 32 },
+        "semester": { "type": "string", "enum": ["Ganjil", "Genap"] },
+        "elements": { "type": "array" },
+        "attendanceSummary": { "type": "object" },
+        "teacherNote": { "type": "string", "maxLength": 3000 },
+        "extracurricular": { "type": "string", "maxLength": 1000 },
+        "decision": { "type": "string", "maxLength": 300 },
+        "reportDate": { "type": "string", "maxLength": 40 },
+        "waliKelasName": { "type": "string", "maxLength": 160 },
+        "waliKelasNip": { "type": "string", "maxLength": 80 },
+        "principalName": { "type": "string", "maxLength": 160 },
+        "principalNip": { "type": "string", "maxLength": 80 },
+        "hasPdf": { "type": "boolean" },
+        "pdfFileName": { "type": "string", "maxLength": 240 },
+        "pdfFileSize": { "type": "number" },
+        "pdfChunkCount": { "type": "number" },
+        "hasManualGrades": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedByName": { "type": "string", "maxLength": 160 },
+        "updatedByRole": { "type": "string", "enum": ["admin", "guru"] },
+        "createdAt": { "type": "object" },
+        "updatedAt": { "type": "object" }
+      },
+      "required": ["studentId", "studentName", "kelas", "academicYear", "semester"]
+    },
+    "RDMPdfChunk": {
+      "title": "RDMPdfChunk",
+      "description": "Chunked Base64 PDF payload for RDMReport",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "maxLength": 160 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "chunkIndex": { "type": "number" },
+        "data": { "type": "string", "maxLength": 750000 },
+        "createdAt": { "type": "object" }
+      },
+      "required": ["reportId", "studentId", "chunkIndex", "data"]
     }
   },
   "firestore": {
@@ -267,6 +316,8 @@
     "/salary_slips/{slipId}": { "schema": "SalarySlip", "description": "Teacher salary slips" },
     "/cash_deposits/{depositId}": { "schema": "CashDeposit", "description": "Treasurer cash deposits to principal and foundation" },
     "/competition_events/{eventId}": { "schema": "CompetitionEvent", "description": "School competition events" },
-    "/competition_participants/{participantId}": { "schema": "CompetitionParticipant", "description": "Scores and awards for competition participants" }
+    "/competition_participants/{participantId}": { "schema": "CompetitionParticipant", "description": "Scores and awards for competition participants" },
+    "/rdm_reports/{reportId}": { "schema": "RDMReport", "description": "Rapot Digital Madrasah Kemenag records per student and semester" },
+    "/rdm_reports/{reportId}/pdf_chunks/{chunkId}": { "schema": "RDMPdfChunk", "description": "Chunked PDF file storage for RDM reports" }
   }
 }
