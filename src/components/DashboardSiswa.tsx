@@ -21,6 +21,7 @@ import { staticHafalanMaterials as initialHafalanMaterials, StudentHafalanProgre
 import { getPrintHeaderHTML, getPrintStyles } from '../lib/printUtils';
 import KaldikCalendar from './KaldikCalendar';
 import CompetitionTab from './competition/CompetitionTab';
+import RdmStudentTab from './rdm/RdmStudentTab';
 
 const MOTIVATIONAL_QUOTES = [
   "Anak yang rajin adalah kebanggaan orang tua dan guru.",
@@ -1462,6 +1463,12 @@ export default function DashboardSiswa() {
             onClick={() => setActiveTab('progress')} 
           />
           <SidebarItem 
+            icon={FileText} 
+            label="Cetak Rapot RDM" 
+            active={activeTab === 'rdm'} 
+            onClick={() => setActiveTab('rdm')} 
+          />
+          <SidebarItem 
             icon={Star} 
             label="Modul Hafalan" 
             active={activeTab === 'hafalan'} 
@@ -1802,10 +1809,11 @@ export default function DashboardSiswa() {
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-4 sm:grid-cols-4 md:grid-cols-8 gap-2 sm:gap-3.5">
+                    <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-9 gap-2 sm:gap-3.5">
                       <MenuIconButton id="attendance" label="Absensi" icon={Calendar} color="blue" onClick={() => setActiveTab('attendance')} />
                       <MenuIconButton id="hafalan" label="Hafalan" icon={BookOpen} color="emerald" onClick={() => setActiveTab('hafalan')} />
                       <MenuIconButton id="progress" label="Rapor" icon={FileText} color="amber" onClick={() => setActiveTab('progress')} />
+                      <MenuIconButton id="rdm" label="Rapot RDM" icon={FileText} color="emerald" onClick={() => setActiveTab('rdm')} />
                       <MenuIconButton id="administration" label="Pembayaran" icon={Wallet} color="purple" onClick={() => setActiveTab('administration')} />
                       <MenuIconButton id="kartuUjian" label="Kartu Ujian" icon={FileCheck} color="rose" onClick={() => setActiveTab('kartu_ujian')} />
                       <MenuIconButton id="kaldik" label="Kaldik" icon={Calendar} color="blue" onClick={() => setActiveTab('kaldik')} />
@@ -1971,13 +1979,20 @@ export default function DashboardSiswa() {
                       <p className="text-xs sm:text-sm text-blue-100 font-medium leading-relaxed max-w-xl">
                         Evaluasi harian, Penilaian Tengah Semester (PTS), & Penilaian Akhir Semester (PAS) RA Darusyifa.
                       </p>
-                      <div className="pt-1">
+                      <div className="pt-1 flex flex-wrap items-center gap-2.5">
                         <button
                           onClick={handlePrintRaporBelajar}
                           className="px-4 py-2.5 bg-white text-blue-700 hover:bg-blue-50 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider shadow-md flex items-center gap-2 cursor-pointer transition-all active:scale-95"
                         >
                           <Printer size={15} />
                           <span>Cetak Rapot Siswa</span>
+                        </button>
+                        <button
+                          onClick={() => setActiveTab('rdm')}
+                          className="px-4 py-2.5 bg-[#FACC15] text-slate-900 hover:bg-yellow-300 rounded-xl text-xs sm:text-sm font-black uppercase tracking-wider shadow-md flex items-center gap-2 cursor-pointer transition-all active:scale-95"
+                        >
+                          <FileText size={15} />
+                          <span>Cetak Rapot RDM Kemenag</span>
                         </button>
                       </div>
                     </div>
@@ -2571,6 +2586,22 @@ export default function DashboardSiswa() {
                       </table>
                     </div>
                   </div>
+                </motion.div>
+              )}
+
+              {/* ==================== TAB: KHUSUS CETAK RAPOT RDM KEMENAG ==================== */}
+              {activeTab === 'rdm' && (
+                <motion.div
+                  key="rdm"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                >
+                  <RdmStudentTab
+                    user={user}
+                    userData={userData}
+                    schoolSettings={settings}
+                  />
                 </motion.div>
               )}
 

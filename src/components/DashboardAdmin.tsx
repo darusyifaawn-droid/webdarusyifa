@@ -41,6 +41,7 @@ import HafalanProgressTab from './admin/tabs/HafalanProgressTab';
 import AbsensiTab from './admin/tabs/AbsensiTab';
 import AdminAssessmentsTab from './admin/tabs/AdminAssessmentsTab';
 import CompetitionTab from './competition/CompetitionTab';
+import RdmManagerTab from './rdm/RdmManagerTab';
 import { motion, AnimatePresence } from 'motion/react';
 import * as XLSX from 'xlsx';
 import Papa from 'papaparse';
@@ -3978,6 +3979,7 @@ export default function DashboardAdmin() {
     const dataItems = [
       { id: 'users', label: 'User Management', icon: Users },
       { id: 'academic', label: 'Akademik & Rapor', icon: BookOpen },
+      { id: 'rdm', label: 'Rapot RDM', icon: FileText },
       { id: 'hafalan', label: 'Modul Hafalan', icon: Star },
       { id: 'competitions', label: 'Hasil Lomba & Piagam', icon: Award },
       { id: 'finance', label: 'Administrasi', icon: CreditCard, count: pendingCount, hasChevron: true },
@@ -4402,14 +4404,23 @@ export default function DashboardAdmin() {
                     ))}
                   </div>
 
-                  {/* Setelan Action Pill Button */}
-                  <button
-                    onClick={() => setActiveTab('settings')}
-                    className="w-full py-2.5 px-4 rounded-2xl border border-slate-200/80 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                  >
-                    <Settings size={15} className="text-slate-500" />
-                    <span>Setelan</span>
-                  </button>
+                  {/* Quick Action Row: Rapot RDM & Setelan */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button
+                      onClick={() => setActiveTab('rdm')}
+                      className="w-full py-2.5 px-4 rounded-2xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-black flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    >
+                      <FileText size={15} className="text-emerald-700" />
+                      <span>Rapot RDM Kemenag</span>
+                    </button>
+                    <button
+                      onClick={() => setActiveTab('settings')}
+                      className="w-full py-2.5 px-4 rounded-2xl border border-slate-200/80 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    >
+                      <Settings size={15} className="text-slate-500" />
+                      <span>Setelan</span>
+                    </button>
+                  </div>
                 </div>
 
                 {/* Pengumuman Terbaru Container */}
@@ -5558,6 +5569,17 @@ export default function DashboardAdmin() {
       }}
       getScoreGradeInfo={getScoreGradeInfo}
       formatDateForUI={formatDateForUI}
+    />
+  )}
+
+ {activeTab === 'rdm' && (
+    <RdmManagerTab
+      role="admin"
+      currentUserId={user?.uid || ''}
+      currentUserName={userData?.name || 'Admin RA Darusyifa'}
+      students={allUsers.filter((u) => !u.role || u.role === 'siswa' || u.role === 'student')}
+      schoolClasses={schoolClasses}
+      schoolSettings={settings}
     />
   )}
 

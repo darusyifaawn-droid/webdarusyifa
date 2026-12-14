@@ -33,6 +33,7 @@ import GuruAttendanceTab from './guru/GuruAttendanceTab';
 import GuruProfileTab from './guru/GuruProfileTab';
 import GuruSlipGajiTab from './guru/GuruSlipGajiTab';
 import CompetitionTab from './competition/CompetitionTab';
+import RdmManagerTab from './rdm/RdmManagerTab';
 import WaliKelasAspectModal from './guru/WaliKelasAspectModal';
 import ClassAspectsContent from './guru/ClassAspectsContent';
 
@@ -1092,6 +1093,7 @@ export default function DashboardGuru() {
     { id: 'slip-gaji', label: 'Slip Gaji Saya', icon: Wallet },
     { id: 'penilaian-kelas', label: 'Penilaian Kelas', icon: Edit },
     { id: 'progress', label: 'Rapot Belajar', icon: GraduationCap },
+    { id: 'rdm', label: 'Rapot RDM', icon: FileText },
     { id: 'hafalan', label: 'Modul Hafalan', icon: Star },
     { id: 'exams', label: 'Jadwal & Ujian', icon: FileCheck },
     { id: 'kaldik', label: 'Kalender (Kaldik)', icon: Calendar },
@@ -1898,6 +1900,19 @@ export default function DashboardGuru() {
               currentUserName={userData?.name}
               currentUserClass={userData?.kelas}
               allUsers={allStudents}
+              schoolSettings={settings}
+            />
+          )}
+
+          {activeTab === 'rdm' && (
+            <RdmManagerTab
+              role="guru"
+              currentUserId={user?.uid || ''}
+              currentUserName={userData?.name || 'Guru RA'}
+              currentUserClass={userData?.assignedClass || userData?.kelas}
+              currentUserNip={userData?.nip || userData?.nuptk}
+              students={allStudents.length > 0 ? allStudents : students}
+              schoolClasses={schoolClasses}
               schoolSettings={settings}
             />
           )}
